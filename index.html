@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PartWatch | Parts Credit Recovery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1120;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #263247;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px}
+.logo span{color:#38bdf8}
+main{max-width:1100px;margin:40px auto;padding:0 20px}
+h1{font-size:30px;margin-bottom:6px}
+.sub{color:#94a3b8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:28px 0}
+.card,.panel{background:#151f30;border:1px solid #29374c;border-radius:12px;padding:20px}
+.card small{color:#94a3b8}
+.amount{font-size:27px;font-weight:bold;margin-top:12px}
+.green{color:#4ade80}
+.blue{color:#38bdf8}
+.panel{margin-top:20px}
+button{background:#0284c7;color:white;border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer}
+button:hover{background:#0369a1}
+input,select{width:100%;padding:12px;margin:8px 0 15px;background:#0b1120;color:white;border:1px solid #34445c;border-radius:7px}
+label{font-size:13px;color:#cbd5e1}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #29374c;font-size:13px}
+th{color:#94a3b8}
+.status{color:#fbbf24}
+footer{text-align:center;color:#64748b;padding:35px}
+@media(max-width:650px){.stats{grid-template-columns:1fr}main{margin-top:25px}header{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">PART<span>WATCH</span></div>
+<div style="color:#94a3b8;font-size:13px">PARTS CREDIT RECOVERY</div>
+</header>
+<main>
+<h1>Money Recovery Dashboard</h1>
+<div class="sub">Track supplier returns, core charges and outstanding credits.</div>
+
+<div class="stats">
+<div class="card">
+<small>Potential Outstanding Credits</small>
+<div class="amount green" id="total">$0.00</div>
+</div>
+<div class="card">
+<small>Pending Returns</small>
+<div class="amount" id="returns">0</div>
+</div>
+<div class="card">
+<small>Outstanding Core Charges</small>
+<div class="amount blue" id="cores">$0.00</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>Add a transaction</h3>
+<form id="entryForm">
+<label>Supplier</label>
+<input id="supplier" placeholder="e.g. NAPA, O'Reilly, Dealership" required>
+<label>Part or invoice description</label>
+<input id="description" placeholder="e.g. Alternator core return" required>
+<label>Transaction type</label>
+<select id="type">
+<option value="return">Part return</option>
+<option value="core">Core charge</option>
+<option value="credit">Supplier credit received</option>
+</select>
+<label>Amount ($)</label>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+<button type="submit">Add Transaction</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>Transaction Activity</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Supplier</th><th>Description</th><th>Type</th><th>Amount</th></tr></thead>
+<tbody id="activity">
+<tr><td colspan="4" style="color:#94a3b8">No transactions yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer>PARTWATCH © 2026 · Recover what your shop is owed.</footer>
+
+<script>
+const entries=[];
+const money=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+
+document.getElementById("entryForm").addEventListener("submit",function(e){
+e.preventDefault();
+const item={
+supplier:document.getElementById("supplier").value,
+description:document.getElementById("description").value,
+type:document.getElementById("type").value,
+amount:Number(document.getElementById("amount").value)
+};
+entries.push(item);
+render();
+this.reset();
+});
+
+function render(){
+const pending=entries.filter(x=>x.type!=="credit");
+const total=pending.reduce((s,x)=>s+x.amount,0);
+const core=entries.filter(x=>x.type==="core").reduce((s,x)=>s+x.amount,0);
+document.getElementById("total").textContent=money(total);
+document.getElementById("returns").textContent=entries.filter(x=>x.type==="return").length;
+document.getElementById("cores").textContent=money(core);
+document.getElementById("activity").innerHTML=entries.map(x=>
+`<tr><td>${escapeHtml(x.supplier)}</td><td>${escapeHtml(x.description)}</td><td>${escapeHtml(x.type)}</td><td>${money(x.amount)}</td></tr>`
+).join("");
+}
+function escapeHtml(s){
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body>
+</html>
